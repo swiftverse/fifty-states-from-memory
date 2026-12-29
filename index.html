@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>50 states, from memory</title>
+<meta name="description" content="Three AI models drew all 50 US states from memory. Watch the real recordings, then pick your state and see how each one drew it.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="3 AI models drew all 50 states from memory. One ran out of paper.">
+<meta property="og:description" content="Watch them draw it, then find your state and see what they did to it.">
+<meta property="og:image" content="https://swiftverse.github.io/fifty-states-from-memory/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--sea:#bfe3ee;--paper:#fffdf4;--ink:#13242e;--red:#c8281e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:800;font-size:clamp(34px,5.4vw,56px);line-height:1.02;margin:0 0 12px;text-wrap:balance}h2{font-weight:800;font-size:clamp(25px,3.2vw,34px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+p{margin:0;max-width:66ch}a{color:inherit;font-weight:600;text-underline-offset:3px}
+.band{padding:clamp(24px,3.6vw,52px) max(4vw,16px)}.in{max-width:1240px;margin:auto}.paper{background:var(--paper)}
+.c0{fill:#f7a8a0}.c1{fill:#ffd966}.c2{fill:#a9d18e}.c3{fill:#f6b26b}.c4{fill:#c9b3e6}
+.land path{stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;cursor:pointer}.land .now{fill-opacity:.55;stroke:var(--red);stroke-width:2.6}.land .on{stroke:var(--red);stroke-width:4}
+.names text{font:600 13px Overpass,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
+button,select{font-family:inherit;font-size:17px;font-weight:600;line-height:1.1;min-height:46px;padding:8px 18px;border-radius:6px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}button.main{background:var(--red);border-color:var(--red);color:#fff;min-width:118px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px 22px;margin:22px 0 14px}.bar div{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:480px){.bar button{padding:8px 11px;font-size:16px}}
+#seek{width:100%;height:30px;accent-color:var(--red);margin:0 0 14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.sheet{background:var(--paper);border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.sheet svg{display:block;width:100%;height:auto;background:#e6f4f8;border-bottom:2px solid var(--ink)}
+.cap{padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
+.cap b{font-size:20px}.cap .t{font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}.cap .s{flex-basis:100%}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}.sheet{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.sheet svg{border:0;border-right:2px solid var(--ink);height:100%}.cap{flex-direction:column;justify-content:center;flex-wrap:nowrap;padding:8px 10px;gap:0}.cap b{font-size:18px}.cap .t{font-size:24px;line-height:1.15}.cap .s{flex-basis:auto;font-size:15px;line-height:1.3}.names{display:none}}
+</style>
+<div class="band"><div class="in">
+  <h1>50 states, from memory</h1>
+  <p>Three AI models drew the United States without looking at a map. None of them forgot a state. But one drew the West too big and had almost no paper left by the time it got to New York.</p>
+  <div class="bar">
+    <button class="main" id="play">Replay</button>
+    <div id="rounds" role="group" aria-label="Which attempt"></div>
+    <div id="speeds" role="group" aria-label="Speed"></div>
+  </div>
+  <input type="range" id="seek" min="0" max="1000" value="1000" aria-label="Time">
+  <div class="three" id="three"></div>
+</div></div>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:16px 0 18px}
+.mine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.mine figure{margin:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper)}
+.mine svg{display:block;width:100%;aspect-ratio:1.25;padding:14px;background:#e6f4f8}
+.mine figcaption{background:var(--paper);border-top:2px solid var(--ink);padding:10px 14px;line-height:1.35}
+.mine b{display:block;font-size:19px}.mine strong{font-weight:800;font-size:28px;line-height:1.15;display:block}
+.key{display:inline-flex;align-items:center;gap:8px}.key::before{content:"";width:30px;border-top:3px dashed var(--red)}
+@media(max-width:640px){.mine{gap:8px}.mine svg{padding:6px}.mine figcaption{padding:8px;font-size:14px}.mine b{font-size:15px}.mine strong{font-size:20px}}
+</style>
+<div class="band paper" id="find"><div class="in">
+  <h2>Find your state</h2>
+  <p>Pick a state here, or tap one on a map above.</p>
+  <div class="pick"><label for="state" hidden>State</label><select id="state"></select><span class="key">The real outline, at the size it should be</span></div>
+  <div class="mine" id="mine"></div>
+</div></div>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:34px 56px}
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 74px;gap:12px;align-items:center}
+.row b{font-weight:600}.row em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.tr{display:flex;height:26px;background:#ffffff80}.tr i{display:block;height:100%}.tr .th{background:#7fa9b8}.tr .dr{background:var(--red)}.tr .ok{background:var(--ink)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:16px}.lg span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;background:var(--c)}
+</style>
+<div class="band"><div class="in two">
+  <div>
+    <h2>Long thinking, quick drawing</h2>
+    <p>Average time for one map. Opus 5.5 thought for over three minutes, then drew all 50 states in 25 seconds.</p>
+    <div class="lg"><span style="--c:#7fa9b8">Before the first state</span><span style="--c:var(--red)">Drawing</span></div>
+    <div class="rows" id="times"></div>
+  </div>
+  <div>
+    <h2>How close to the real map?</h2>
+    <p>The two maps are lined up, then each drawn state is laid over the real one. 100% would be a perfect trace. This is the average over the 48 connected states and all three attempts.</p>
+    <div class="rows" id="close" style="margin-top:22px"></div>
+  </div>
+</div></div>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 52px}
+.how pre{background:#e6f4f8;border:2px solid var(--ink);border-radius:6px;padding:16px;margin:12px 0 0;white-space:pre-wrap;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.how ul{padding-left:20px;margin:12px 0 0}.how li{margin-bottom:9px}
+.by{margin-top:34px;border-top:2px solid var(--ink);padding-top:18px}
+</style>
+<div class="band paper"><div class="in">
+  <div class="how">
+    <div><h2>The test</h2><ul>
+      <li>Three attempts per model, nine maps in all. Every one is shown, and no outline was changed. This page adds the colours and the two-letter labels.</li>
+      <li>Same prompt, same medium effort setting, a fresh start each time. The models had no map to look at and couldn&rsquo;t see what they had drawn.</li>
+      <li>They were asked for &ldquo;every state&rdquo; and never told how many there are.</li>
+      <li>One model drew at a time, and the order changed each round. One try by Opus 5.5 came back empty, so it was run again.</li>
+      <li>Recorded on 29 December 2026. The clock starts when the prompt is sent, so it includes any network delay. Speeds change from day to day.</li>
+      <li>&ldquo;Proper size&rdquo; compares a state&rsquo;s share of the drawn map with its share of the real one. Alaska and Hawaii sit in their own corner, so their size isn&rsquo;t compared.</li>
+      <li>Sonnet drew a curved map, like the ones in an atlas, and both Opus models drew a flat one. Each is compared with the real map in the same style.</li>
+      <li>Three attempts each is a small, fun test and not a benchmark. The page was built with Claude, and all three contestants are Claude models.</li>
+      <li>Real outlines: US Census Bureau, through the us-atlas project.</li>
+    </ul></div>
+    <div><h2>The prompt</h2><pre id="prompt"></pre></div>
+  </div>
+  <p class="by">Made by Amit Shrivastava, who runs <a href="https://aicareershield.com/" target="_blank" rel="noopener">AI Career Shield</a>. It has <a href="https://aicareershield.com/free-ai-courses-with-certificate/" target="_blank" rel="noopener">free AI courses</a> and <a href="https://aicareershield.com/career-tools/" target="_blank" rel="noopener">career tools</a> for people over 45.</p>
+</div></div>
+
+<script src="map.js"></script>
+<script src="data/real-states.js"></script>
+<script src="data/recordings.js"></script>
+<script>
+{
+const NAMES = [['claude-sonnet-5-6', 'Sonnet 5.6'], ['claude-opus-5-5', 'Opus 5.5'], ['claude-opus-5-6', 'Opus 5.6']];
+const R = window.RECORDINGS.runs, REAL = window.REAL_STATES, $ = id => document.getElementById(id);
+const get = (i, r) => R.find(x => x.model === NAMES[i][0] && x.round === r);
+const secs = ms => (ms / 1000).toFixed(1) + ' s', avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+let round = 1, speed = 10, now = 0, playing = false, last = 0, mine = 'NY';
+
+$('three').innerHTML = NAMES.map((n, i) => `<div class="sheet"><svg id="mp${i}" viewBox="0 0 960 600" role="img" aria-label="Map of the United States drawn by ${n[1]}"></svg><div class="cap"><b>${n[1]}</b><span class="t" id="tm${i}"></span><span class="s" id="ct${i}"></span></div></div>`).join('');
+const maps = NAMES.map((n, i) => mapDrawer($('mp' + i)));
+const total = () => Math.max(...NAMES.map((n, i) => get(i, round).endMs));
+
+function show() {
+  NAMES.forEach((n, i) => {
+    const r = get(i, round), t = Math.min(now, r.endMs);
+    let len = 0;
+    for (const [ms, l] of r.marks) { if (ms > t) break; len = l; }
+    if (now >= r.endMs) len = r.text.length;
+    const list = readMap(r.text.slice(0, len)), c = countStates(list), cur = list[list.length - 1];
+    maps[i].show(list);
+    $('tm' + i).textContent = secs(t);
+    $('ct' + i).textContent = now >= r.endMs ? 'Finished, ' + c + ' states' : !list.length ? 'Thinking\u2026' : c + ' states' + (cur && !cur.done ? ', now ' + INFO[cur.id].name : '');
+  });
+  mark();
+  $('seek').value = now / total() * 1000;
+  $('play').textContent = playing ? 'Pause' : now >= total() ? 'Replay' : 'Play';
+}
+function mark() {
+  NAMES.forEach((n, i) => { const ids = readMap(get(i, round).text).map(s => s.id); [...$('mp' + i).firstChild.children].forEach((p, k) => p.classList.toggle('on', !playing && ids[k] === mine)); });
+}
+function tick(t) {
+  if (!playing) return;
+  now = Math.min(total(), now + (t - last) * speed); last = t;
+  if (now >= total()) playing = false;
+  show(); if (playing) requestAnimationFrame(tick);
+}
+$('play').onclick = () => { if (playing) { playing = false; show(); return; } if (now >= total()) now = 0; playing = true; last = performance.now(); show(); requestAnimationFrame(tick); };
+$('seek').oninput = e => { playing = false; now = e.target.value / 1000 * total(); show(); };
+const group = (id, list, label, cur, set) => { const el = $(id), paint = () => { el.innerHTML = list.map(v => `<button data-v="${v}" aria-pressed="${v === cur()}">${label(v)}</button>`).join(''); }; el.onclick = e => { const v = e.target.dataset.v; if (v) { set(+v); paint(); } }; paint(); };
+group('rounds', [1, 2, 3], v => 'Attempt ' + v, () => round, v => { round = v; now = total(); playing = false; show(); own(); });
+group('speeds', [1, 10, 25], v => v + '\u00d7', () => speed, v => { speed = v; });
+
+// One state from the three maps, with its real outline laid on top at the size it should have been.
+function own() {
+  $('state').value = mine;
+  $('mine').innerHTML = NAMES.map((n, i) => `<figure><svg id="my${i}" role="img" aria-label="${INFO[mine].name} drawn by ${n[1]}"></svg><figcaption><b>${n[1]}</b><span id="mt${i}"></span></figcaption></figure>`).join('');
+  NAMES.forEach((n, i) => {
+    const r = get(i, round), svg = $('my' + i), s = readMap(r.text).find(x => x.id === mine), g = svg.appendChild(document.createElementNS(NS, 'g'));
+    const a = g.appendChild(document.createElementNS(NS, 'path')), b = g.appendChild(document.createElementNS(NS, 'path'));
+    a.setAttribute('d', s.d); a.setAttribute('class', 'c' + INFO[mine].col);
+    const in48 = !(mine in REAL.inset), k = in48 ? [r.kx, r.ky] : [r.inset[mine], r.inset[mine]], m = r.mid[mine];
+    b.setAttribute('d', in48 ? REAL[r.proj][mine] : REAL.inset[mine]); b.setAttribute('transform', `translate(${m[0]} ${m[1]}) scale(${k[0]} ${k[1]})`); b.setAttribute('fill', 'none');
+    const x = g.getBBox(), pad = Math.max(x.width, x.height) * .03; svg.setAttribute('viewBox', [x.x - pad, x.y - pad, x.width + 2 * pad, x.height + 2 * pad].join(' '));
+    for (const p of [a, b]) { p.setAttribute('vector-effect', 'non-scaling-stroke'); p.style.strokeLinejoin = 'round'; }
+    a.style.stroke = '#13242e'; a.style.strokeWidth = 2; b.style.stroke = '#c8281e'; b.style.strokeWidth = 2.6; b.style.strokeDasharray = '7 5';
+    const cap = $('mt' + i), z = r.size[mine];
+    if (!in48) { cap.textContent = 'Shape only, not size'; return; }
+    const pc = Math.round(z * 100), big = document.createElement('strong');
+    big.textContent = pc > 90 && pc < 110 ? 'About right' : pc + '%'; cap.append(big, pc > 90 && pc < 110 ? pc + '% of its proper size' : 'of its proper size');
+  });
+}
+$('state').innerHTML = STATES.slice().sort((a, b) => a[1].localeCompare(b[1])).map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
+$('state').onchange = e => { mine = e.target.value; own(); mark(); };
+NAMES.forEach((n, i) => { $('mp' + i).onclick = e => { const k = [...$('mp' + i).firstChild.children].indexOf(e.target); if (k < 0) return; mine = readMap(get(i, round).text)[k].id; own(); mark(); $('find').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; });
+
+const T = NAMES.map((n, i) => { const a = [1, 2, 3].map(r => get(i, r)); return { n: n[1], th: avg(a.map(r => r.firstMs)), end: avg(a.map(r => r.endMs)), m: avg(a.map(r => r.match)) }; });
+const top = Math.max(...T.map(t => t.end));
+$('times').innerHTML = T.map(t => `<div class="row"><b>${t.n}</b><span class="tr"><i class="th" style="width:${t.th / top * 100}%"></i><i class="dr" style="width:${(t.end - t.th) / top * 100}%"></i></span><em>${Math.round(t.end / 1000)} s</em></div>`).join('');
+$('close').innerHTML = T.map(t => `<div class="row"><b>${t.n}</b><span class="tr"><i class="ok" style="width:${t.m * 100}%"></i></span><em>${Math.round(t.m * 100)}%</em></div>`).join('');
+$('prompt').textContent = window.RECORDINGS.prompt;
+now = total(); show(); own();
+}
+</script>
+</body>
+</html>

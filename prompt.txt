@@ -1,0 +1,9 @@
+Draw a map of the United States of America from memory, with every state.
+
+The map is 960 wide and 600 tall, like a flat wall map with north at the top. Put Alaska and Hawaii in the bottom left corner, the way printed maps do.
+
+Write one line for each state, in exactly this form:
+<path id="XX" d="M... Z"/>
+XX is the state's two-letter postal code. The d is the outline of that state, drawn as carefully as you can, with enough points for people to recognise its shape. Neighbouring states should share their borders, without gaps or overlaps. A state with islands or separate parts can have several M... Z parts in the same d.
+
+Draw the states in any order you like. People will watch the map fill in as you write it. Keep the whole answer under 20,000 characters. Reply with only the path lines and nothing else.
